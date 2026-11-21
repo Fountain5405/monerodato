@@ -84,6 +84,9 @@ tag.
 - **The Atom N450 kit, .8 against .9, four runs** (coordinator)
   - .9 against .8: wall −1.9%, within run-to-run variation; CPU −2.5%. Three of the four runs ended with the reference node's hash; the fourth was not read (the busy node did not answer), which is a missing reading, not a mismatch
   - Evidence: [Atom data](evidence/monerodato.9/data/perf/n450_dot9/README.md)
+- **The Atom N450 kit over the full window, blocks 3,102,001 to 3,103,451, four runs** (coordinator)
+  - .9 against .8: wall −1.9%, the arms' ranges overlap (no measurable change); CPU −2.8%. All four runs ended with the reference node's hash, with 0 verification-failure and 0 maximum-packet-size lines and no stalls
+  - Evidence: [Atom full-window data](evidence/monerodato.9/data/perf/n450_dot9_full/README.md)
 - **Builds of `22c1f9ee7` for the test boxes: static generic (Ubuntu 24.04 container) and Debian 12** (coordinator)
   - build, and report `v0.19.0.0-beta.3.1-monerodato.9-22c1f9ee7`
   - Evidence: this file

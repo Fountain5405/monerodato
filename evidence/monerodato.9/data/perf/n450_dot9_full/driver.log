@@ -1,0 +1,80 @@
+2026-11-19T14:48:10Z driver start; order B N N B; master 12902764544 bytes; stop at log Height 3103452; run max 86400 s; stall max 10800 s
+2026-11-19T14:51:48Z arm B: 184041c30e61ab46 Monero 'Fluorine Fermi' (v0.19.0.0-beta.3.1-monerodato.8-release)
+2026-11-19T14:51:49Z arm N: c44c62f156ef33c6 Monero 'Fluorine Fermi' (v0.19.0.0-beta.3.1-monerodato.9-22c1f9ee7)
+2026-11-19T14:51:49Z run 1 arm B: copy start
+2026-11-19T15:05:02Z run 1 arm B: monerod started 2026-11-19 15:04:17 UTC pid 1673546 exe 184041c30e61 "height":3102000"version":"0.19.0.0-beta.3.1-monerodato.8-release
+2026-11-19T16:06:04Z run 1 arm B: at log Height 3103013
+2026-11-19T17:06:58Z run 1 arm B: at log Height 3103101
+2026-11-19T18:07:48Z run 1 arm B: at log Height 3103114
+2026-11-19T19:08:47Z run 1 arm B: at log Height 3103180
+2026-11-19T20:09:42Z run 1 arm B: at log Height 3103212
+2026-11-19T21:10:32Z run 1 arm B: at log Height 3103262
+2026-11-19T22:11:27Z run 1 arm B: at log Height 3103298
+2026-11-19T23:12:39Z run 1 arm B: at log Height 3103338
+2026-11-20T00:13:32Z run 1 arm B: at log Height 3103347
+2026-11-20T01:14:25Z run 1 arm B: at log Height 3103387
+2026-11-20T02:15:21Z run 1 arm B: at log Height 3103408
+2026-11-20T03:16:21Z run 1 arm B: at log Height 3103444
+2026-11-20T03:30:03Z run 1 arm B: passed Height 3103452; node cpu ticks 5609618; RssAnon 376708 kB; VmSwap 309800 kB
+2026-11-20T03:30:59Z run 1 arm B: top block 3103451 hash 462daace41fea6207bf520bc1c27ff8350aded45bfbbf334986bb3d013d7dd4f the reference node 462daace41fea6207bf520bc1c27ff8350aded45bfbbf334986bb3d013d7dd4f match=yes
+2026-11-20T03:34:14Z run 1 arm B: verify/max-packet lines 0; grace 60 s before the stop
+2026-11-20T03:35:48Z run 1 arm B: monerod stopped; sidecar stops in 90 s
+2026-11-20T03:37:19Z run 1 arm B: stopped
+2026-11-20T03:37:20Z run 2 arm N: copy start
+2026-11-20T03:50:23Z run 2 arm N: monerod started 2026-11-20 03:49:37 UTC pid 1730010 exe c44c62f156ef "height":3102000"version":"0.19.0.0-beta.3.1-monerodato.9-22c1f9ee7
+2026-11-20T04:51:23Z run 2 arm N: at log Height 3103017
+2026-11-20T05:52:17Z run 2 arm N: at log Height 3103106
+2026-11-20T06:53:09Z run 2 arm N: at log Height 3103119
+2026-11-20T07:54:00Z run 2 arm N: at log Height 3103182
+2026-11-20T08:54:51Z run 2 arm N: at log Height 3103209
+2026-11-20T09:55:38Z run 2 arm N: at log Height 3103252
+2026-11-20T10:56:28Z run 2 arm N: at log Height 3103281
+2026-11-20T11:57:21Z run 2 arm N: at log Height 3103329
+2026-11-20T12:58:13Z run 2 arm N: at log Height 3103345
+2026-11-20T13:59:07Z run 2 arm N: at log Height 3103375
+2026-11-20T14:59:57Z run 2 arm N: at log Height 3103406
+2026-11-20T16:00:51Z run 2 arm N: at log Height 3103429
+2026-11-20T16:36:24Z run 2 arm N: passed Height 3103452; node cpu ticks 5456337; RssAnon 396728 kB; VmSwap 313380 kB
+2026-11-20T16:38:25Z run 2 arm N: top block 3103454 hash 54222cec8f3dc9a9d290915dc083f8277dc7dc329bf79007fc55047b83f48b72 the reference node 54222cec8f3dc9a9d290915dc083f8277dc7dc329bf79007fc55047b83f48b72 match=yes
+2026-11-20T16:40:54Z run 2 arm N: verify/max-packet lines 0; grace 60 s before the stop
+2026-11-20T16:42:40Z run 2 arm N: monerod stopped; sidecar stops in 90 s
+2026-11-20T16:44:10Z run 2 arm N: stopped
+2026-11-20T16:44:11Z run 3 arm N: copy start
+2026-11-20T16:57:42Z run 3 arm N: monerod started 2026-11-20 16:56:56 UTC pid 1789018 exe c44c62f156ef "height":3102000"version":"0.19.0.0-beta.3.1-monerodato.9-22c1f9ee7
+2026-11-20T17:58:56Z run 3 arm N: at log Height 3103017
+2026-11-20T18:59:50Z run 3 arm N: at log Height 3103106
+2026-11-20T20:00:40Z run 3 arm N: at log Height 3103122
+2026-11-20T21:01:37Z run 3 arm N: at log Height 3103187
+2026-11-20T22:02:32Z run 3 arm N: at log Height 3103216
+2026-11-20T23:03:22Z run 3 arm N: at log Height 3103270
+2026-11-21T00:04:13Z run 3 arm N: at log Height 3103308
+2026-11-21T01:05:08Z run 3 arm N: at log Height 3103341
+2026-11-21T02:06:00Z run 3 arm N: at log Height 3103352
+2026-11-21T03:06:58Z run 3 arm N: at log Height 3103399
+2026-11-21T04:07:51Z run 3 arm N: at log Height 3103423
+2026-11-21T04:54:02Z run 3 arm N: passed Height 3103452; node cpu ticks 5452575; RssAnon 356348 kB; VmSwap 300244 kB
+2026-11-21T04:56:02Z run 3 arm N: top block 3103453 hash 7a8a50fb5a85e423d70c71a5d84ccc689e36de94c69e17789b2f97c75f9b9754 the reference node 7a8a50fb5a85e423d70c71a5d84ccc689e36de94c69e17789b2f97c75f9b9754 match=yes
+2026-11-21T04:58:36Z run 3 arm N: verify/max-packet lines 0; grace 60 s before the stop
+2026-11-21T05:00:42Z run 3 arm N: monerod stopped; sidecar stops in 90 s
+2026-11-21T05:02:12Z run 3 arm N: stopped
+2026-11-21T05:02:13Z run 4 arm B: copy start
+2026-11-21T05:14:58Z run 4 arm B: monerod started 2026-11-21 05:14:12 UTC pid 1843569 exe 184041c30e61 "height":3102000"version":"0.19.0.0-beta.3.1-monerodato.8-release
+2026-11-21T06:16:04Z run 4 arm B: at log Height 3103015
+2026-11-21T07:16:58Z run 4 arm B: at log Height 3103101
+2026-11-21T08:17:48Z run 4 arm B: at log Height 3103112
+2026-11-21T09:18:42Z run 4 arm B: at log Height 3103179
+2026-11-21T10:19:34Z run 4 arm B: at log Height 3103212
+2026-11-21T11:20:28Z run 4 arm B: at log Height 3103259
+2026-11-21T12:21:14Z run 4 arm B: at log Height 3103287
+2026-11-21T13:22:09Z run 4 arm B: at log Height 3103333
+2026-11-21T14:23:03Z run 4 arm B: at log Height 3103345
+2026-11-21T15:23:57Z run 4 arm B: at log Height 3103376
+2026-11-21T16:24:50Z run 4 arm B: at log Height 3103406
+2026-11-21T17:25:42Z run 4 arm B: at log Height 3103429
+2026-11-21T18:01:26Z run 4 arm B: passed Height 3103452; node cpu ticks 5612699; RssAnon 395112 kB; VmSwap 308320 kB
+2026-11-21T18:02:47Z run 4 arm B: top block 3103452 hash 3a4552ce47d00bc8586a7997a167b2335bc3675b3b57f4f2c97885062bc09b0a the reference node 3a4552ce47d00bc8586a7997a167b2335bc3675b3b57f4f2c97885062bc09b0a match=yes
+2026-11-21T18:06:12Z run 4 arm B: verify/max-packet lines 0; grace 60 s before the stop
+2026-11-21T18:07:37Z run 4 arm B: monerod stopped; sidecar stops in 90 s
+2026-11-21T18:09:08Z run 4 arm B: stopped
+2026-11-21T18:22:15Z ATOMW_WHOLE9_STARTED 2026-11-21T18:21:28Z exe 83bc808d0ced "height":3102000"version":"0.19.0.0-beta.3.1-monerodato.9-release
+2026-11-21T18:22:15Z ATOMW_ALL_DONE
