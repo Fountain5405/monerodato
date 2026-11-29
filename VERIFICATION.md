@@ -34,6 +34,34 @@ and the changes themselves in
 **The evidence** is under [evidence/](evidence/): the agents' reports as written, except that machine names, network
 addresses and local paths are replaced. The release bundles and binaries are not in this repository.
 
+## Known issue: wallet proofs are not constant time
+
+The optimizer's mechanical constant-time check found this on 2026-11-29. It is the first check of its kind run on monerodato; the earlier check was a census of the compiled library plus disassembly inspection, and that missed it.
+
+- **What:** the scan looks for `mov reg, 38` (or 19), then a conditional jump, then the same register zeroed. That is `38 * flag` compiled as a branch.
+  - It finds 32 such jumps in 11 functions in the static release library of .7, .8 and .9, and in every working build since .0.
+  - Stock beta.3.1 has 0.
+  - The jump goes one way or the other with the flag, so the control flow depends on the data.
+- **Reachable from proving:** 22 of the jumps, in 8 functions, are reachable from the 16 wallet and prover entry points of `fcmp_pp_rust`:
+  - `Fcmp::prove`;
+  - `ArithmeticCircuitStatement<Selene>::prove`;
+  - `ScalarMulAndDivisor<EdwardsPoint>::new`;
+  - `generate_helios_branch_blind`;
+  - `Divisor<FieldElement>::merge`;
+  - `LinComb<FieldElement>::sub`;
+  - the two `interpolator_for_scalar_mul` precomputations.
+
+  The call graph does not resolve calls through function pointers, so "not reachable" for the other 10 jumps is not a proof.
+- **Secret data:** a Valgrind taint run of the full prover shows that secret data reaches the jumps in `Fcmp::prove`, in the output blinds and in the branch blinds. Stock's prover, under the same harness, has no report in its field code.
+- **Not affected:**
+  - verification, which handles only public data;
+  - computed values: the Field25519 cross-check below found 0 mismatches.
+- **A second, harmless finding.** rustc's overflow checks put a branch on secret data at two lines of the same code (`field.rs` 93 and 120).
+  - These branches are never taken. A Lean proof shows this for every input.
+  - The fix makes both operations wrapping, so the branch disappears.
+- **Status:** a fix is being tested. It puts value barriers on the flags and makes the two guarded operations wrapping. It will be released as a new version, together with the proof.
+- **Evidence:** [the scans, the taint harness and its logs, and the fix's tests so far](evidence/monerodato.9/data/constant-time/).
+
 ## What the checks rest on
 
 No part of monerodato is formally verified. Every check in this record either compares the fork with the reference
@@ -47,20 +75,38 @@ or tests a property on chosen inputs. The checks are only as good as these assum
 - **Tests sample inputs.** Fuzzing and the field and multiexp differentials try random and chosen inputs, not all
   inputs. Edge cases that the generators never produce are untested; the s64 gap under
   [What has NOT been checked](#what-has-not-been-checked) is one known case.
-- **Constant time is inspected, not tested.** It matters for the wallet's prover, which handles secrets;
-  verification handles only public data. The check so far is a census of the compiled library and disassembly
-  inspection.
+- **Constant time was inspected, not tested, until 2026-11-29.**
+  - It matters for the wallet's prover, which handles secrets. Verification handles only public data.
+  - The census of the compiled library and the disassembly inspection missed the [known issue](#known-issue-wallet-proofs-are-not-constant-time). The first mechanical test found it.
 - **The safety arguments are the agents' own.** Each commit message argues why its change is safe. No human has
   checked those arguments.
 
-Under way since 2026-11-29; each result will be recorded here when it reports:
-- the four-limb Field25519 cross-checked against fiat-crypto's formally verified Curve25519 field code, on edge-case
-  values, long chains of operations and random inputs;
-- a mechanical constant-time check: taint tracking under valgrind, and a scan of the compiled code for instructions
-  whose timing depends on their operands;
-- a corpus of systematically tampered proofs, across input counts, for the folded fcmps verifier;
-- machine-checked proofs, in Lean, of the mathematical claims behind the folded verifier, and then of the field
-  arithmetic. A proof covers the model it states; how that model maps to the Rust code will be listed with it.
+Started 2026-11-29:
+
+- **Field25519 cross-check: done, 0 mismatches.**
+  - The four-limb code was compared with fiat-crypto's formally verified Curve25519 field code, and with stock.
+  - It covered every public operation:
+    - 3.8 billion random cases in the release build and 380 million in a debug build;
+    - 110 million steps of chained operations;
+    - 266,445 edge cases.
+  - Planted faults were all caught. [Evidence](evidence/monerodato.9/data/field-crosscheck/).
+- **Mechanical constant-time check: done.**
+  - It found the [known issue](#known-issue-wallet-proofs-are-not-constant-time).
+  - Otherwise:
+    - the other patches that claim constant time (the constant-time multiexp, the zeroized freeing, the move of the commitments' values) add no taint site that stock lacks;
+    - a scan of the instructions reachable from proving finds no class of variable-time instruction that stock lacks;
+    - no build carries a GPU path.
+  - [Evidence](evidence/monerodato.9/data/constant-time/).
+- **Tampered-proof corpus for the folded fcmps verifier: done, 0 mismatches.**
+  - 1,765 tampered and original transactions, 979 of them from 128-input transactions.
+  - 842 of them aimed at or landed in the membership proof.
+  - [Evidence](evidence/monerodato.9/adversary/proof-mutants/).
+- **Machine-checked proofs in Lean: under way.** Proven so far:
+  - the folding identity, and that the folded verifier accepts exactly what stock accepts;
+  - that merged batch verifiers equal one batch;
+  - Field25519's add, sub, negation and carry fold.
+
+  A proof covers the model it states. The proofs will be published with how each model maps to the Rust code.
 
 ## monerodato.9, a release
 
