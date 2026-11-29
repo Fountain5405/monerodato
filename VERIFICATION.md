@@ -34,6 +34,34 @@ and the changes themselves in
 **The evidence** is under [evidence/](evidence/): the agents' reports as written, except that machine names, network
 addresses and local paths are replaced. The release bundles and binaries are not in this repository.
 
+## What the checks rest on
+
+No part of monerodato is formally verified. Every check in this record either compares the fork with the reference
+or tests a property on chosen inputs. The checks are only as good as these assumptions:
+
+- **The reference is the oracle.** The differential tests, the transaction corpus and the chain replays pass when
+  monerodato answers as the reference does. A bug that both builds share passes every one of them.
+- **Honest blocks test acceptance only.** The chain replays use real stressnet blocks, whose proofs are valid. They
+  show that monerodato accepts what the reference accepts, and say nothing about invalid proofs. Rejection is tested
+  only by the adversary's mutants and the negative differential tests, and only for the mutations they make.
+- **Tests sample inputs.** Fuzzing and the field and multiexp differentials try random and chosen inputs, not all
+  inputs. Edge cases that the generators never produce are untested; the s64 gap under
+  [What has NOT been checked](#what-has-not-been-checked) is one known case.
+- **Constant time is inspected, not tested.** It matters for the wallet's prover, which handles secrets;
+  verification handles only public data. The check so far is a census of the compiled library and disassembly
+  inspection.
+- **The safety arguments are the agents' own.** Each commit message argues why its change is safe. No human has
+  checked those arguments.
+
+Under way since 2026-11-29; each result will be recorded here when it reports:
+- the four-limb Field25519 cross-checked against fiat-crypto's formally verified Curve25519 field code, on edge-case
+  values, long chains of operations and random inputs;
+- a mechanical constant-time check: taint tracking under valgrind, and a scan of the compiled code for instructions
+  whose timing depends on their operands;
+- a corpus of systematically tampered proofs, across input counts, for the folded fcmps verifier;
+- machine-checked proofs, in Lean, of the mathematical claims behind the folded verifier, and then of the field
+  arithmetic. A proof covers the model it states; how that model maps to the Rust code will be listed with it.
+
 ## monerodato.9, a release
 
 Tag `v0.19.0.0-beta.3.1-monerodato.9`, commit `12414472c`. The measurements are of commit `22c1f9ee7`, and the
