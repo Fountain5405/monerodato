@@ -53,6 +53,28 @@ const fn sbb(a: u64, b: u64, borrow: u64) -> (u64, u64) {
   (d, (b1 | b2) as u64)
 }
 
+/// Hide a carry or borrow flag from the optimiser before it scales a constant.
+///
+/// Knowing the flag is 0 or 1, LLVM may turn `38 * flag` into a select and then compile the select
+/// as a conditional jump on the flag, which depends on secret data. An empty `asm!` that claims to
+/// read and write the value in a register stops that and costs nothing at run time.
+#[inline(always)]
+fn barrier(x: u64) -> u64 {
+  #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+  {
+    let mut x = x;
+    // SAFETY: the assembly is empty; it only claims to read and write `x` in a register.
+    unsafe {
+      core::arch::asm!("/* {0} */", inout(reg) x, options(pure, nomem, nostack, preserves_flags));
+    }
+    x
+  }
+  #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+  {
+    core::hint::black_box(x)
+  }
+}
+
 /// `a + b * c + carry`, as (low word, high word). At most `2**128 - 1`, so it cannot overflow.
 #[inline(always)]
 const fn mac(a: u64, b: u64, c: u64, carry: u64) -> (u64, u64) {
@@ -85,12 +107,13 @@ impl Limbs {
   /// limb back in as another 38. The second fold cannot carry: it only happens when the sum
   /// wrapped, which leaves the bottom limb below `38 * k`.
   #[inline(always)]
-  const fn fold_up(l: [u64; 4], k: u64) -> Self {
-    let (l0, c) = adc(l[0], 38 * k, 0);
+  fn fold_up(l: [u64; 4], k: u64) -> Self {
+    let (l0, c) = adc(l[0], barrier(k).wrapping_mul(38), 0);
     let (l1, c) = adc(l[1], 0, c);
     let (l2, c) = adc(l[2], 0, c);
     let (l3, c) = adc(l[3], 0, c);
-    Limbs([l0 + (38 * c), l1, l2, l3])
+    // Cannot overflow (above). Wrapping, so that overflow checks put no branch on secret data.
+    Limbs([l0.wrapping_add(barrier(c).wrapping_mul(38)), l1, l2, l3])
   }
 
   #[inline(always)]
@@ -112,12 +135,13 @@ impl Limbs {
     let (d2, br) = sbb(a[2], b[2], br);
     let (d3, br) = sbb(a[3], b[3], br);
     // A borrow left 2**256 too much, which is 38 too much
-    let (d0, br2) = sbb(d0, 38 * br, 0);
+    let (d0, br2) = sbb(d0, barrier(br).wrapping_mul(38), 0);
     let (d1, br2) = sbb(d1, 0, br2);
     let (d2, br2) = sbb(d2, 0, br2);
     let (d3, br2) = sbb(d3, 0, br2);
-    // A second borrow only happens from a value below 38, leaving the bottom limb near 2**64
-    Limbs([d0 - (38 * br2), d1, d2, d3])
+    // A second borrow only happens from a value below 38, leaving the bottom limb near 2**64, so
+    // this cannot underflow. Wrapping, so that overflow checks put no branch on secret data.
+    Limbs([d0.wrapping_sub(barrier(br2).wrapping_mul(38)), d1, d2, d3])
   }
 
   #[inline(always)]
@@ -201,8 +225,8 @@ impl Limbs {
     const LOW_63: u64 = (1 << 63) - 1;
     let a = self.0;
     // Fold bit 255 (worth 19): the value is then below 2**255 + 19
-    let top = a[3] >> 63;
-    let (a0, c) = adc(a[0], 19 * top, 0);
+    let top = barrier(a[3] >> 63);
+    let (a0, c) = adc(a[0], top.wrapping_mul(19), 0);
     let (a1, c) = adc(a[1], 0, c);
     let (a2, c) = adc(a[2], 0, c);
     let a3 = (a[3] & LOW_63) + c;
@@ -210,9 +234,9 @@ impl Limbs {
     let (_, c) = adc(a0, 19, 0);
     let (_, c) = adc(a1, 0, c);
     let (_, c) = adc(a2, 0, c);
-    let q = (a3 + c) >> 63;
+    let q = barrier((a3 + c) >> 63);
     // Subtract q * p by adding 19 * q and dropping bit 255
-    let (a0, c) = adc(a0, 19 * q, 0);
+    let (a0, c) = adc(a0, q.wrapping_mul(19), 0);
     let (a1, c) = adc(a1, 0, c);
     let (a2, c) = adc(a2, 0, c);
     [a0, a1, a2, (a3 + c) & LOW_63]
