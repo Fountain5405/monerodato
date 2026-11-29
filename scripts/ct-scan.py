@@ -9,8 +9,20 @@ A conditional jump is classed:
   panic-guard : its target block (up to the next jmp/ret/call) calls a core::panicking fn
   loop        : backward target inside the function
   other       : anything else (to be read by hand)
+A last line counts the bodies and the jumps of each class.
+
+Check mode, for the test suite: `ct-scan.py --check [--objdump OBJDUMP] <archive>` runs objdump
+itself and exits 1 if any body has a panic guard, or an `other` jump outside the bodies whose
+branches are on public data (Debug::fmt, from_elem, random), and 2 if there is no body at all.
+x86-64 only.
 """
-import re, sys
+import re, subprocess, sys
+
+PUBLIC_BRANCHES = ('<FieldElement as core::fmt::Debug>::fmt',
+                   '<FieldElement as alloc::vec::spec_from_elem::SpecFromElem>::from_elem',
+                   '<FieldElement as ff::Field>::random')
+count = {'bodies': 0, 'panic-guard': 0, 'loop': 0, 'other': 0}
+unexpected = []
 
 FN = re.compile(r'^([0-9a-f]+) <(.*)>:$')
 INS = re.compile(r'^\s*([0-9a-f]+):\s+([a-z][a-z0-9.]*)\s*(.*)$')
@@ -47,6 +59,11 @@ def report(member, name, ins):
                         break
             jccs.append((a, m, cls))
     short = name.replace('dalek_ff_group::field::', '')
+    count['bodies'] += 1
+    for a, m, cls in jccs:
+        count[cls.split(':')[0]] += 1
+        if cls.startswith('panic-guard') or (cls == 'other' and not short.startswith(PUBLIC_BRANCHES)):
+            unexpected.append(f'{short} {a:#x} {m} {cls}')
     print(f'{short}\n  member {member}, {len(ins)} instructions, {len(jccs)} conditional jumps')
     for a, m, cls in jccs:
         print(f'    {a:#x} {m:5s} {cls}')
@@ -54,8 +71,21 @@ def report(member, name, ins):
     if cs:
         print('  calls: ' + '; '.join(cs))
 
+check = len(sys.argv) > 1 and sys.argv[1] == '--check'
+if check:
+    argv = sys.argv[2:]
+    objdump = 'objdump'
+    if len(argv) == 3 and argv[0] == '--objdump':
+        objdump, argv = argv[1], argv[2:]
+    if len(argv) != 1:
+        sys.exit('usage: ct-scan.py --check [--objdump OBJDUMP] <archive>')
+    lines = subprocess.run([objdump, '-d', '-r', '-C', '-w', '--no-show-raw-insn', argv[0]],
+                           capture_output=True, text=True, check=True).stdout.splitlines()
+else:
+    lines = sys.stdin
+
 member, name, ins = None, None, []
-for line in sys.stdin:
+for line in lines:
     line = line.rstrip('\n')
     mm = MEMBER.match(line)
     if mm:
@@ -79,3 +109,15 @@ for line in sys.stdin:
         ins.append((int(im.group(1), 16), im.group(2), im.group(3), None))
 if name and is_target(name):
     report(member, name, ins)
+print(f"TOTAL {count['bodies']} FieldElement bodies; conditional jumps: panic-guard {count['panic-guard']}, "
+      f"loop {count['loop']}, other {count['other']}")
+if check:
+    for u in unexpected:
+        print('UNEXPECTED ' + u)
+    if count['bodies'] == 0:
+        print('FAIL: no FieldElement body in the input')
+        sys.exit(2)
+    if unexpected:
+        print('FAIL: a panic guard or an unexpected branch in a FieldElement body')
+        sys.exit(1)
+    print('PASS')

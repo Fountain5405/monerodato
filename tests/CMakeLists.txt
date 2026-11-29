@@ -125,6 +125,30 @@ target_link_libraries(monero-wallet-crypto-bench cncrypto)
 
 add_test(NAME wallet-crypto-bench COMMAND monero-wallet-crypto-bench)
 
+# monerodato (fork-only): machine-code checks on the fcmp++ Rust library as built. The s64 field's
+# carry and borrow corrections must not be compiled into conditional jumps (ct-select-scan.py), and
+# its out-of-line bodies must have no overflow panic guard (ct-scan.py). Both read x86-64 machine
+# code of an optimised build, so they are registered only for those.
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+  find_package(Python3 COMPONENTS Interpreter)
+  if (CMAKE_OBJDUMP)
+    set(MONERODATO_OBJDUMP "${CMAKE_OBJDUMP}")
+  else ()
+    find_program(MONERODATO_OBJDUMP objdump)
+  endif ()
+  if (Python3_Interpreter_FOUND AND MONERODATO_OBJDUMP)
+    set(MONERODATO_FCMP_PP_RUST_LIB "${CMAKE_BINARY_DIR}/src/fcmp_pp/fcmp_pp_rust/libfcmp_pp_rust.a")
+    add_test(NAME fcmp_pp_rust_ct_select
+      COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_SOURCE_DIR}/scripts/ct-select-scan.py" --check
+        --objdump "${MONERODATO_OBJDUMP}" "${MONERODATO_FCMP_PP_RUST_LIB}")
+    add_test(NAME fcmp_pp_rust_ct_census
+      COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_SOURCE_DIR}/scripts/ct-scan.py" --check
+        --objdump "${MONERODATO_OBJDUMP}" "${MONERODATO_FCMP_PP_RUST_LIB}")
+  else ()
+    message(STATUS "No Python 3 or objdump: the fcmp++ machine-code checks are not registered")
+  endif ()
+endif ()
+
 
 set(enabled_tests
     core_tests
