@@ -74,6 +74,20 @@ closed if the oracle crate is missing or unrenamed.
    (`+stable`), 2026-11-09: gate 4, 3 passed ("g009 fuzz TOTAL:
    374 cases ... divergences 0", with the field-4 fix); gate 5, 1 passed.
 
+6. Source archive (since monerodato.10; run on the commit to be tagged, in a
+   git checkout):
+   `scripts/check-archive.sh <commit>`
+   It fails unless `git archive` of that commit holds every tracked file
+   under `src/fcmp_pp/fcmp_pp_rust/vendor/`. Cargo checks each vendored
+   crate against its `.cargo-checksum.json`, so one missing file fails the
+   offline build from a source tarball (the tree's `git archive` plus each
+   submodule's at its pinned commit). Up to monerodato.9 upstream's
+   `.git* export-ignore` dropped the crates' `.github` and similar files;
+   since .10 a second line in `.gitattributes` keeps them. GitHub's "Source
+   code" download has no submodules and cannot build monerod in any release;
+   build from `git clone --recursive`. It is not a ctest, because a build
+   from a tarball has no git.
+
 The verify_split chunk-boundary test is not a gate: it is a test of the
 series' own code, in the generalized-bulletproofs suite
 (`cargo test --release -p generalized-bulletproofs --features tests verify_split`).
@@ -98,5 +112,6 @@ by the fork's author after the v0 review, at the coordinator's request. Gates 4
 and 5 were written up by the fork's author from the second reviewer's delivery
 message of 2026-11-09. The test files are the second reviewer's, except one
 hunk in the fuzz by the fork's author (field 4 draws its h_sum index in range,
-per Notes (c)), which the second reviewer adopted. The rest is the second
+per Notes (c)), which the second reviewer adopted. Gate 6 and its script are
+the fork's author's, added for monerodato.10. The rest is the second
 reviewer's text.

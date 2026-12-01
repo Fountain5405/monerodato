@@ -1,3 +1,6 @@
 .git* export-ignore
 version.cmake export-subst
 tests/data/** -text
+# monerodato: keep the vendored crates' .git* files in `git archive` output, so a source tarball
+# builds; cargo's vendored checksums list them. Checked by scripts/check-archive.sh.
+src/fcmp_pp/fcmp_pp_rust/vendor/*/.git* -export-ignore
