@@ -50,13 +50,18 @@ closed if the oracle crate is missing or unrenamed.
    run `ct-check.sh <binary>`. Nonzero branch counts in the hot paths fail
    the gate; the known-accepted exceptions (fixed-trip loops, public-counter
    branches in pow) are documented in the script header.
-   The claim this gate supports (refined after the v0 review): secret-dependent
-   branches exist only as never-taken overflow guards on provably in-range
-   arithmetic (overflow-checks on); re-inspect after any toolchain or flag
-   change. With overflow checks on, each field op's body has one such guard,
-   an accepted exception; `scripts/ct-scan.py` counts them in the shipped
-   `libfcmp_pp_rust.a` (see MONERODATO.md, "Constant time under the shipped
-   flags").
+   The claim this gate supported up to monerodato.9 (refined after the v0
+   review): secret-dependent branches exist only as never-taken overflow
+   guards on provably in-range arithmetic (overflow-checks on). A later check
+   of .9 found that it was incomplete: the compiler had also turned the
+   field's `38 * flag` corrections into conditional jumps on secret carry and
+   borrow bits. Since monerodato.10 the claim is that the field has no branch
+   on secret data, and ctest checks it on every optimised x86-64 build:
+   `fcmp_pp_rust_ct_select` (`scripts/ct-select-scan.py --check`) fails on
+   any such jump in `libfcmp_pp_rust.a`, and `fcmp_pp_rust_ct_census`
+   (`scripts/ct-scan.py --check`) on any overflow guard in a field body (see
+   MONERODATO.md, "Constant time under the shipped flags"). Re-inspect after
+   any toolchain or flag change.
 
 4. G009 structured fuzz of BatchVerifier::merge and Generators::verify_split
    (in the fork's monero-oxide):
