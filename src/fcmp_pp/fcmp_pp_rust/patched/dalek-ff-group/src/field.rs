@@ -103,9 +103,10 @@ impl Limbs {
     Limbs(w)
   }
 
-  /// Add `38 * k` for a small `k` (at most 2**57) to four limbs, folding a carry out of the top
-  /// limb back in as another 38. The second fold cannot carry: it only happens when the sum
-  /// wrapped, which leaves the bottom limb below `38 * k`.
+  /// Add `38 * k` for a small `k` to four limbs, folding a carry out of the top limb back in as
+  /// another 38. `k` is at most 38: `add` passes a carry of at most 1, and `reduce_wide` a `c` of
+  /// at most 38. The second fold cannot carry: it only happens when the sum wrapped, which leaves
+  /// the bottom limb below `38 * k`.
   #[inline(always)]
   fn fold_up(l: [u64; 4], k: u64) -> Self {
     let (l0, c) = adc(l[0], barrier(k).wrapping_mul(38), 0);
@@ -229,17 +230,20 @@ impl Limbs {
     let (a0, c) = adc(a[0], top.wrapping_mul(19), 0);
     let (a1, c) = adc(a[1], 0, c);
     let (a2, c) = adc(a[2], 0, c);
-    let a3 = (a[3] & LOW_63) + c;
+    // c is at most 1, so a3 is at most 2**63, and a3 + c below (c again at most 1) is at most
+    // 2**63 + 1: none of the three additions can overflow. Wrapping, so that overflow checks put
+    // no branch on secret data.
+    let a3 = (a[3] & LOW_63).wrapping_add(c);
     // q = 1 if value + 19 >= 2**255, i.e. value >= p
     let (_, c) = adc(a0, 19, 0);
     let (_, c) = adc(a1, 0, c);
     let (_, c) = adc(a2, 0, c);
-    let q = barrier((a3 + c) >> 63);
+    let q = barrier(a3.wrapping_add(c) >> 63);
     // Subtract q * p by adding 19 * q and dropping bit 255
     let (a0, c) = adc(a0, q.wrapping_mul(19), 0);
     let (a1, c) = adc(a1, 0, c);
     let (a2, c) = adc(a2, 0, c);
-    [a0, a1, a2, (a3 + c) & LOW_63]
+    [a0, a1, a2, a3.wrapping_add(c) & LOW_63]
   }
 
   /// The canonical little-endian encoding, in `[0, p)`.
