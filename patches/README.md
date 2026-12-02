@@ -12,6 +12,36 @@ read or apply the changes without the fork. The commits come from the
 and the measurements for each change, and every commit message carries them too.
 The main [README](../README.md#the-commits) lists each commit with a link to it on GitHub.
 
+## monerodato.10
+
+Made from the tag `v0.19.0.0-beta.3.1-monerodato.10` (commit `b4560a0b7`) with
+[the same recipe](https://github.com/Fountain5405/monerodato/blob/v0.19.0.0-beta.3.1-monerodato.10/MONERODATO.md).
+Each series runs from its base, so this directory holds .7's, .8's and .9's patches too, with the same content.
+
+| Series | Apply to | Patches | Files changed |
+|---|---|---|---|
+| [`monero/`](monerodato.10/monero) | [seraphis-migration/monero](https://github.com/seraphis-migration/monero) `v0.19.0.0-beta.3.1` (`d80596ad1811`, branch `fcmp++-beta-stressnet-v3`) | 27 | 35 files, +5,332 / -40 |
+| [`dalek-ff-group/`](monerodato.10/dalek-ff-group) | the `dalek-ff-group` 0.5.0 crate as published on crates.io | 4 | 2 files, +476 / -80 |
+| [`multiexp/`](monerodato.10/multiexp) | the `multiexp` 0.5.2 crate as published on crates.io | 1 | 4 files, +117 / -3 |
+| [`monero-oxide/`](monerodato.10/monero-oxide) | [monero-oxide/monero-oxide](https://github.com/monero-oxide/monero-oxide) at `31c26d9` | 10 | 12 files, +1,544 / -132 |
+
+**What .10 adds:** dalek-ff-group 3 and 4, no branches on the field's carry and borrow flags, and wrapping additions
+in `canonical` (the
+[constant-time fix](../README.md#fixed-in-10-wallet-proofs-were-not-constant-time-in-7-8-and-9)).
+
+**Left out:** the three import commits and the 29 `[fork-only]` commits (the same kinds as before, plus .10's
+machine-code checks in ctest, the `.gitattributes` line with its check, docs and version string).
+
+**Checked**, as for .7 to .9:
+- Each series applies with `git am --no-3way` to the base in the table (the crates: their untouched imports in the
+  fork, commits `ebb473d4e`, `d871e435c` and `254cc0520`).
+- The files it produces are then identical to the fork's at monerodato.10, with the same three exceptions as .9's (of
+  53 files touched), each differing only by the lines that hook in left-out tests.
+- Every patch but dalek-ff-group 3 and 4, which are new, has the same body as in .9's directory.
+
+**Checksums:** see [`monerodato.10/SHA256SUMS`](monerodato.10/SHA256SUMS). To apply, use the commands under .7 below
+with `monerodato.10` in the paths.
+
 ## monerodato.9
 
 Made from the tag `v0.19.0.0-beta.3.1-monerodato.9` (commit `12414472c`) with

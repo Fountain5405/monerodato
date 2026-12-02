@@ -16,6 +16,7 @@ holds two different kinds of material, and they should not be confused.
 |---|---|---|
 | `monerodato.0` … `monerodato.7` | mostly review statements | Agent verdicts and delivery messages, with a few raw outputs. Kept as they were published. |
 | `monerodato.9` | evidence | Raw timing data, scoring scripts, methods, and the per-commit measurements. It also holds the raw data behind the .8 performance claims (`data/perf/hddvm-dot8-*`, `data/perf/3900x-dot8-*`). |
+| `monerodato.10` | evidence | The constant-time fix: the ctest checks, the taint triage and the field cross-check on .10, and its verification time and memory against .9 on the 5600G and three slow machines. |
 | `gate-design` | design notes | Notes on the consensus gate tests. |
 
 ## Methods

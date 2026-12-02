@@ -1,0 +1,9 @@
+Test project <path>
+    Start 3: fcmp_pp_rust_ct_select
+1/2 Test #3: fcmp_pp_rust_ct_select ...........   Passed    1.13 sec
+    Start 4: fcmp_pp_rust_ct_census
+2/2 Test #4: fcmp_pp_rust_ct_census ...........   Passed    0.87 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   2.01 sec
